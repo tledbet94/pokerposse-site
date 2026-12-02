@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["S46HNZBYMZ.com.tireswinglabs.pokerposse"],
+        "components": [
+          { "/": "/i/*", "comment": "Posse invite links: open the game" },
+          { "/": "/i", "comment": "Posse invite links without the trailing slash" }
+        ]
+      }
+    ]
+  }
+}

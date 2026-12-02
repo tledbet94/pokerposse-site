@@ -89,10 +89,12 @@
       <div class="code" id="code"></div>
     </div>
 
-    <button class="btn btn-primary" id="copy">I have the app: copy code</button>
+    <a class="btn btn-primary" id="open" href="#">Open in Poker Posse</a>
     <a class="btn btn-secondary" id="get" href="#" hidden>Get Poker Posse</a>
+    <button class="btn btn-secondary" id="copy">Copy code</button>
     <p class="copied" id="copied" aria-live="polite"></p>
 
+    <p class="sub">If the game doesn't open:</p>
     <ol class="steps">
       <li>Open <b>Poker Posse</b>.</li>
       <li>Go to <b>ONLINE</b> → <b>POSSE</b> → <b>JOIN</b>.</li>
@@ -121,6 +123,10 @@
     document.getElementById("invite").hidden = false;
     document.getElementById("code").textContent = code;
     document.title = "Join my Poker Posse: " + code;
+    // The game's URL scheme (CFBundleURLTypes in the iOS export preset). With the app installed
+    // and Universal Links working, tapping the invite in iMessage opens the game directly and
+    // this page never shows; this button covers the page being opened in Safari anyway.
+    document.getElementById("open").href = "pokerposse://i/?c=" + encodeURIComponent(code);
   } else {
     document.getElementById("no-invite").hidden = false;
   }
