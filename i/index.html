@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join my Poker Posse</title>
+<title>You're invited to Poker Posse</title>
 <!-- iMessage builds the preview card from these. The page is static, so the card is the
-     same for every invite; the code itself is read from the link in the script below. -->
-<meta property="og:title" content="Join my Poker Posse">
-<meta property="og:description" content="You've been invited to a posse. Tap to join.">
+     same for every invite (a posse, a game, a friend); what it is for is read from the link
+     in the script below. -->
+<meta property="og:title" content="You're invited to Poker Posse">
+<meta property="og:description" content="Tap to open your invite.">
 <meta property="og:image" content="https://pokerposse.app/og.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -74,6 +75,8 @@
   .steps { text-align: left; color: var(--muted); font-size: 1rem; margin: 6px 0 0; padding-left: 1.3em; }
   .steps b { color: var(--ink); }
   .copied { color: var(--ok); font-weight: 700; min-height: 1.5em; margin: 0 0 6px; }
+  .test-note { color: var(--ink); font-size: 1.05rem; margin: 0 0 14px; }
+  .test-note a { color: var(--accent); word-break: break-all; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -82,24 +85,30 @@
   <img class="logo" src="/og.png" alt="Poker Posse" width="128" height="128">
 
   <section id="invite" hidden>
-    <h1>You're invited to a Poker Posse</h1>
-    <p class="sub">Your invite code:</p>
-    <div class="code-box">
-      <div class="code-label">Posse code</div>
-      <div class="code" id="code"></div>
-    </div>
+    <h1 id="heading">You're invited to a Poker Posse</h1>
+    <!-- The user's words (2026-12-03) for someone without the game yet. -->
+    <p class="test-note">You have been invited to play in the Poker Posse test. Install the game
+      through Apple Test Flight and open your invitation again: <a id="get-link" href="#"></a></p>
 
     <a class="btn btn-primary" id="open" href="#">Open in Poker Posse</a>
     <a class="btn btn-secondary" id="get" href="#" hidden>Get Poker Posse</a>
-    <button class="btn btn-secondary" id="copy">Copy code</button>
-    <p class="copied" id="copied" aria-live="polite"></p>
 
-    <p class="sub">If the game doesn't open:</p>
-    <ol class="steps">
-      <li>Open <b>Poker Posse</b>.</li>
-      <li>Go to <b>ONLINE</b> → <b>POSSE</b> → <b>JOIN</b>.</li>
-      <li>Paste or type the code above.</li>
-    </ol>
+    <div id="posse-code" hidden>
+      <p class="sub">Your invite code:</p>
+      <div class="code-box">
+        <div class="code-label">Posse code</div>
+        <div class="code" id="code"></div>
+      </div>
+      <button class="btn btn-secondary" id="copy">Copy code</button>
+      <p class="copied" id="copied" aria-live="polite"></p>
+
+      <p class="sub">If the game doesn't open:</p>
+      <ol class="steps">
+        <li>Open <b>Poker Posse</b>.</li>
+        <li>Go to <b>ONLINE</b> → <b>POSSE</b> → <b>JOIN</b>.</li>
+        <li>Paste or type the code above.</li>
+      </ol>
+    </div>
   </section>
 
   <section id="no-invite" hidden>
@@ -111,25 +120,41 @@
 <script>
   // Where "Get Poker Posse" sends someone without the app: the App Store page once the
   // game is live, the TestFlight public link until then. Empty = the button stays hidden.
-  const GET_APP_URL = "";
+  const GET_APP_URL = "https://testflight.apple.com/join/t2MtMHGr";
 
-  // Same alphabet and length as PosseStore.CODE_SYMBOLS / CODE_LENGTH in the game.
+  // The invite kinds (the game's scripts/invite_links.gd, 2026-12-03):
+  //   c (+ n)          a POSSE           c + r (+ n, g)   a GAME in a posse's room
+  //   r (+ g, h)       a GAME            f (+ n)          a FRIEND
+  // Same alphabets and lengths as PosseStore.CODE_SYMBOLS / CODE_LENGTH and RoomManager's room codes.
   const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+  const ROOM_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/;
 
-  const raw = (new URLSearchParams(location.search).get("c") || "").trim().toUpperCase();
-  const code = CODE_RE.test(raw) ? raw : "";
+  const params = new URLSearchParams(location.search);
+  const up = (k) => (params.get(k) || "").trim().toUpperCase();
+  const code = CODE_RE.test(up("c")) ? up("c") : "";
+  const room = ROOM_RE.test(up("r")) ? up("r") : "";
+  const friend = CODE_RE.test(up("f")) ? up("f") : "";
 
-  if (code) {
+  if (code || room || friend) {
     document.getElementById("invite").hidden = false;
-    document.getElementById("code").textContent = code;
-    document.title = "Join my Poker Posse: " + code;
-    // The game's URL scheme (CFBundleURLTypes in the iOS export preset). With the app installed
-    // and Universal Links working, tapping the invite in iMessage opens the game directly and
-    // this page never shows; this button covers the page being opened in Safari anyway.
-    document.getElementById("open").href = "pokerposse://i/?c=" + encodeURIComponent(code);
+    document.getElementById("heading").textContent =
+      room ? "You're invited to a game of Poker Posse"
+      : friend ? "You're invited to be friends on Poker Posse"
+      : "You're invited to a Poker Posse";
+    if (code && !room) {   // a posse's code can be typed into JOIN by hand
+      document.getElementById("posse-code").hidden = false;
+      document.getElementById("code").textContent = code;
+    }
+    // The game's URL scheme (CFBundleURLTypes in the iOS export preset), with the WHOLE invite
+    // passed on. With the app installed and Universal Links working, tapping the invite in iMessage
+    // opens the game directly and this page never shows; this button covers Safari anyway.
+    document.getElementById("open").href = "pokerposse://i/" + location.search;
   } else {
     document.getElementById("no-invite").hidden = false;
   }
+  const getLink = document.getElementById("get-link");
+  getLink.href = GET_APP_URL;
+  getLink.textContent = GET_APP_URL;
 
   async function copyCode() {
     try {
@@ -162,8 +187,8 @@
   if (GET_APP_URL) {
     get.href = GET_APP_URL;
     get.hidden = false;
-    // Copy first so the code is waiting on the clipboard after the install.
-    get.addEventListener("click", () => { copyCode(); });
+    // Copy first so a posse's code is waiting on the clipboard after the install.
+    if (code) get.addEventListener("click", () => { copyCode(); });
   }
 </script>
 </body>
