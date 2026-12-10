@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>You're invited to Poker Posse</title>
 <!-- iMessage builds the preview card from these. The page is static, so the card is the
-     same for every invite (a posse, a game, a friend); what it is for is read from the link
+     same for every invite (a posse, a game); what it is for is read from the link
      in the script below. -->
 <meta property="og:title" content="You're invited to Poker Posse">
 <meta property="og:description" content="Tap to open your invite.">
@@ -89,7 +89,7 @@
 
   // The invite kinds (the game's scripts/invite_links.gd, 2026-12-03):
   //   c (+ n)          a POSSE           c + r (+ n, g)   a GAME in a posse's room
-  //   r (+ g, h)       a GAME            f (+ n)          a FRIEND
+  //   r (+ g, h)       a GAME
   // Same alphabets and lengths as PosseStore.CODE_SYMBOLS / CODE_LENGTH and RoomManager's room codes.
   // With the app installed the link opens the game (Universal Links) and this page never shows.
   const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
@@ -99,13 +99,11 @@
   const up = (k) => (params.get(k) || "").trim().toUpperCase();
   const code = CODE_RE.test(up("c")) ? up("c") : "";
   const room = ROOM_RE.test(up("r")) ? up("r") : "";
-  const friend = CODE_RE.test(up("f")) ? up("f") : "";
 
-  if (code || room || friend) {
+  if (code || room) {
     document.getElementById("invite").hidden = false;
     document.getElementById("heading").textContent =
       room ? "You're invited to a game of Poker Posse"
-      : friend ? "You're invited to be friends on Poker Posse"
       : "You're invited to a Poker Posse";
   } else {
     document.getElementById("no-invite").hidden = false;

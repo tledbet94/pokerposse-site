@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're invited to Poker Posse</title>
+<!-- What the game's SHARE POKER POSSE sends (scripts/invite_links.gd APP_LINK), so that its card in
+     Messages is ours: the same one the invites have. No automatic jump to TestFlight: Messages may
+     follow one while it builds the card, and show Apple's instead. -->
+<meta property="og:title" content="You're invited to Poker Posse">
+<meta property="og:description" content="Tap to get the game.">
+<meta property="og:image" content="https://pokerposse.app/og.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:url" content="https://pokerposse.app/get/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#75a092">
+<link rel="icon" href="/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #3c575a;
+    /* The app icon's background (the user's gradient, 2026-12-09): top, middle, bottom. */
+    --bg-gradient: linear-gradient(180deg, #75a092 0%, #567b79 50%, #3c575a 100%);
+    --panel: #2c2a30;
+    --ink: #f2f0e5;
+    --muted: #b8b5a8;
+    --accent: #9a7ba0;
+    --accent-ink: #ffffff;
+    --ok: #8ab060;
+  }
+  * { box-sizing: border-box; }
+  html { margin: 0; background: var(--bg); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    color: var(--ink);
+    font-family: "Baloo 2", system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  main { width: 100%; max-width: 380px; text-align: center; }
+  .logo {
+    width: 128px; height: 128px;
+    image-rendering: pixelated;
+    border-radius: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  }
+  h1 { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 20px 0 22px;
+       text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 1.05rem; }
+  .btn {
+    display: block; width: 100%;
+    border: 0; border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 12px;
+    font: inherit; font-size: 1.15rem; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn:active { transform: translateY(1px); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/og.png" alt="Poker Posse" width="128" height="128">
+  <h1>You're invited to Poker Posse</h1>
+  <!-- TestFlight until the game is on the App Store (as GET_APP_URL in /i/). -->
+  <a class="btn btn-primary" href="https://testflight.apple.com/join/t2MtMHGr">Get Poker Posse</a>
+</main>
+</body>
+</html>
