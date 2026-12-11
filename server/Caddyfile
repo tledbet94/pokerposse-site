@@ -1,0 +1,28 @@
+# pokerposse.app served from the game's droplet (2026-12-10). Caddy gets and renews the HTTPS
+# certificate by itself. Installed at /etc/caddy/Caddyfile by server/deploy.sh.
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+(site) {
+	root * /var/www/pokerposse
+	encode gzip
+	header Cache-Control "max-age=600"
+	# Apple reads this one to let invite links open the game.
+	header /.well-known/apple-app-site-association Content-Type application/json
+	# The invite page is filled in per link (the posse's name in its title: server/build.py).
+	@invite path /i/ /i/index.html
+	templates @invite
+	file_server
+}
+
+# Plain HTTP: only on the machine itself, for trying things out (curl http://127.0.0.1:8081/...).
+http://127.0.0.1:8081 {
+	bind 127.0.0.1
+	import site
+}
+
+# The domain itself: live.caddy.
+import /etc/caddy/live/*.caddy

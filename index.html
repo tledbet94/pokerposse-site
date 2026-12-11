@@ -11,17 +11,25 @@
 <meta property="og:image:height" content="512">
 <meta property="og:url" content="https://pokerposse.app/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#75a092">
+<meta name="theme-color" content="#815784">
 <link rel="icon" href="/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/baloo2caps.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* The app icon's background (the user's gradient, 2026-12-09): top, middle, bottom. */
-  html { margin: 0; background: #3c575a; }
+  /* The game's font (Baloo 2 Caps ExtraBold, SIL Open Font License: fonts/OFL.txt). */
+  @font-face { font-family: "Baloo Caps"; src: url("/fonts/baloo2caps.woff2") format("woff2");
+               font-weight: 100 900; font-display: swap; }
+  /* The game's menu checker in its GRAPE theme (2026-12-11): the same two colours, 50 px squares in
+     pairs, drifting up and to the right as it does there (MenuChecker.tres, 12.5 px a second). */
+  html { margin: 0; background: #815784; }
+  body::before {
+    content: ""; position: fixed; inset: -50px; z-index: -1;
+    background: repeating-conic-gradient(#9e4d9e 0 25%, #78557c 0 50%) 0 0 / 50px 50px;
+    animation: drift 4s linear infinite;
+  }
+  @keyframes drift { to { transform: translate(50px, -50px); } }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-         background: linear-gradient(180deg, #75a092 0%, #567b79 50%, #3c575a 100%);
-         color: #f2f0e5; font-family: "Baloo 2", system-ui, sans-serif; text-align: center;
+         color: #f2f0e5; font-family: "Baloo Caps", system-ui, sans-serif; text-align: center;
          padding: 24px 16px; box-sizing: border-box; }
   .logo { width: 160px; height: 160px; image-rendering: pixelated; border-radius: 30px;
           box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }

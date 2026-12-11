@@ -14,31 +14,33 @@
 <meta property="og:image:height" content="512">
 <meta property="og:url" content="https://pokerposse.app/i/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#75a092">
+<meta name="theme-color" content="#815784">
 <link rel="icon" href="/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/baloo2caps.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* The game's font (Baloo 2 Caps ExtraBold, SIL Open Font License: fonts/OFL.txt). */
+  @font-face { font-family: "Baloo Caps"; src: url("/fonts/baloo2caps.woff2") format("woff2");
+               font-weight: 100 900; font-display: swap; }
   :root {
-    --bg: #3c575a;
-    /* The app icon's background (the user's gradient, 2026-12-09): top, middle, bottom. */
-    --bg-gradient: linear-gradient(180deg, #75a092 0%, #567b79 50%, #3c575a 100%);
-    --panel: #2c2a30;
     --ink: #f2f0e5;
     --muted: #b8b5a8;
-    --accent: #9a7ba0;
-    --accent-ink: #ffffff;
-    --ok: #8ab060;
   }
   * { box-sizing: border-box; }
-  html { margin: 0; background: var(--bg); }
+  /* The game's menu checker in its GRAPE theme (2026-12-11): the same two colours, 50 px squares in
+     pairs, drifting up and to the right as it does there (MenuChecker.tres, 12.5 px a second). */
+  html { margin: 0; background: #815784; }
+  body::before {
+    content: ""; position: fixed; inset: -50px; z-index: -1;
+    background: repeating-conic-gradient(#9e4d9e 0 25%, #78557c 0 50%) 0 0 / 50px 50px;
+    animation: drift 4s linear infinite;
+  }
+  @keyframes drift { to { transform: translate(50px, -50px); } }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg-gradient);
     color: var(--ink);
-    font-family: "Baloo 2", system-ui, sans-serif;
+    font-family: "Baloo Caps", system-ui, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -52,17 +54,21 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   }
   h1 { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 20px 0 22px;
-       text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+       text-shadow: 0 2px 6px rgba(0, 0, 0, .35); overflow-wrap: anywhere; text-wrap: balance; }
+  #join { font-size: 1.4rem; line-height: 1.1; margin: -8px 0 22px; text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
   .sub { color: var(--muted); margin: 0 0 22px; font-size: 1.05rem; }
+  /* The game's action capsule (button.png: its art, tinted GRAPE, 6 to one; its ends 17 of its px
+     wide, drawn 2 to one) with a word in the game's white. */
   .btn {
-    display: block; width: 100%;
-    border: 0; border-radius: 12px;
-    padding: 14px 16px; margin-bottom: 12px;
-    font: inherit; font-size: 1.15rem; font-weight: 700;
-    text-decoration: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 68px; margin-bottom: 12px;
+    border: 0 solid transparent; border-width: 0 34px;
+    border-image: url("/button.png") 0 102 fill / 0 34px stretch;
+    color: var(--ink); font-size: clamp(1.6rem, 9.2vw, 2.25rem); line-height: 1; white-space: nowrap;
+    text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn:active { transform: translateY(1px); }
+  .btn span { margin: 0 -34px; }
+  .btn:active { filter: brightness(1.5); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -71,9 +77,10 @@
   <img class="logo" src="/og.png" alt="Poker Posse" width="128" height="128">
 
   <section id="invite" hidden>
-    <h1 id="heading">You're invited to a Poker Posse</h1>
-    <!-- 2026-12-07, the user's call: nothing but the heading and Get Poker Posse (purple). -->
-    <a class="btn btn-primary" id="get" href="#" hidden>Get Poker Posse</a>
+    <h1 id="heading">You're invited to Poker Posse</h1>
+    <!-- Under a posse's name alone (2026-12-11, the user's words). -->
+    <p id="join" hidden>Get Poker Posse to join!</p>
+    <a class="btn" id="get" href="#" hidden><span>Get Poker Posse</span></a>
   </section>
 
   <section id="no-invite" hidden>
@@ -100,11 +107,17 @@
   const code = CODE_RE.test(up("c")) ? up("c") : "";
   const room = ROOM_RE.test(up("r")) ? up("r") : "";
 
+  // The posse's name, if the link has one fit to show (the same rule as the card's title, server/build.py).
+  const named = (params.get("n") || "").trim();
+  const name = code && /^[\p{L}\p{N}\p{P}\p{S} ]{1,17}$/u.test(named) ? named : "";
+
   if (code || room) {
     document.getElementById("invite").hidden = false;
     document.getElementById("heading").textContent =
       room ? "You're invited to a game of Poker Posse"
-      : "You're invited to a Poker Posse";
+      : name ? "You're invited to " + name + " Posse!"
+      : "You're invited to Poker Posse";
+    document.getElementById("join").hidden = room !== "" || name === "";
   } else {
     document.getElementById("no-invite").hidden = false;
   }

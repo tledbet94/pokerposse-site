@@ -1,0 +1,7 @@
+pokerposse.app {
+	import site
+}
+
+www.pokerposse.app {
+	redir https://pokerposse.app{uri} permanent
+}
